@@ -22,22 +22,35 @@ static bool supported_command(unsigned int number)
 }
 
 //Parses GCode
+//Takes a line of gcode and command struct
+//const char *line points to the first character of the string and cannot be changed (hence const)
+//GCodeCommand *command points to the structure the original structure that receives parsed data
 GCodeStatus GCode_Parse(const char *line, GCodeCommand *command)
 {
+	//If line or command are not correct
     if (line == NULL || command == NULL)
         return GCODE_BAD_SYNTAX;
 
+    //Clears entire struct because omitted parameters should remain absent
     memset(command, 0, sizeof(*command));
+
+    //create new pointer to line (does not create a new string)
     const char *p = line;
+    //boolean to represent if GCode command was found
     bool found_g = false;
+    //Boolean to represent if a GCode word was parsed
     bool saw_word = false;
+    //Boolean to represent if a line number was found
     bool found_n = false;
 
+    //While a null terminator has not been encountered (end)
     while (*p != '\0')
     {
+    	//Advance through spaces
+    	//Need unsigned char for isspace
         while (isspace((unsigned char)*p))
             ++p;
-
+        //Handle comments in GCode
         if (*p == '\0' || *p == ';')
             break; /* semicolon starts a comment */
 
@@ -51,41 +64,60 @@ GCodeStatus GCode_Parse(const char *line, GCodeCommand *command)
             ++p;
             continue; /* skip parenthesized comment */
         }
-
+        //If not a letter
         if (!isalpha((unsigned char)*p))
             return GCODE_BAD_SYNTAX;
 
+        //Converts to upper case char if necessary and stores in letter then increments to next character (*p++)
         char letter = (char)toupper((unsigned char)*p++);
+
+        //Pointer used to determine where number parsing has stopped
         char *end = NULL;
+        //Set equal to zero to see if it changes after strtol and strtod because of range error
         errno = 0;
+
 
         if (letter == 'G' || letter == 'N')
         {
+        	//converts string p to a long integer type and sets end ptr set to null and &end updated to the char after
             long value = strtol(p, &end, 10);
+            //If conversion failed (no valid number)
+            //or errno changed(indicating that an overflow/underflow occurred) or value is outside of uint16_t
             if (end == p || errno == ERANGE || value < 0 || value > 65535)
                 return GCODE_BAD_SYNTAX;
+            //Sets P to point to first char that wasnt a part of number
             p = end;
+
+            //GCode word successfully parsed
             saw_word = true;
             if (letter == 'N')
             {
+            	//n was already found so error is present
                 if (found_n) return GCODE_BAD_SYNTAX;
                 found_n = true; /* optional line number; not needed for execution */
             }
             else
             {
+            	//g was already found so error present (only one g command per line)
                 if (found_g) return GCODE_BAD_SYNTAX;
                 found_g = true;
                 command->number = (uint16_t)value;
             }
+            //skips remaining code in current iteration of while loop
             continue;
         }
+        //If this part executes G and N have already been handled or dont exist
 
+        //Converts a p string to a double (coordinates and feed rates can include decimals)
         double value = strtod(p, &end);
+        // end didnt change so the conversion was unsuccessful or outside of required range
         if (end == p || errno == ERANGE || !isfinite(value))
             return GCODE_BAD_SYNTAX;
+        //Sets P back to first char that wasnt a part of number
         p = end;
         saw_word = true;
 
+        //Initializes field and present pointers
         double *field = NULL;
         uint8_t *present = NULL;
         switch (letter)
@@ -98,16 +130,28 @@ GCodeStatus GCode_Parse(const char *line, GCodeCommand *command)
             case 'F': field = &command->f; present = &command->has_f; break;
             default: return GCODE_UNSUPPORTED;
           }
+		  //Checks whether present parameter has already been provided
           if (*present) return GCODE_BAD_SYNTAX;
+
+          //double that field is pointing to which is now &command parameter is assigned value
           *field = value;
+
+          //Indicates that current address present is pointing to is true
           *present = 1;
       }
 
+    //No G Code was parsed
       if (!saw_word) return GCODE_EMPTY;
+      //No G command was present
       if (!found_g) return GCODE_BAD_SYNTAX;
+
+      //Unsupported command was used
       if (!supported_command(command->number)) return GCODE_UNSUPPORTED;
+
+      //negative feed rate is no possible
       if (command->has_f && command->f <= 0.0) return GCODE_BAD_PARAMETERS;
 
+      //require x, y, I, and j parameters for arc/circle
       if (command->number == 2)
       {
           /* First version supports endpoint + I/J center-offset arcs only. */
@@ -115,6 +159,8 @@ GCodeStatus GCode_Parse(const char *line, GCodeCommand *command)
               !command->has_i || !command->has_j)
               return GCODE_BAD_PARAMETERS;
       }
+
+      // Requires at least one movement coordinate for linear movement and i and j are only for circular
       else if (command->number == 0 || command->number == 1)
       {
           if (!(command->has_x || command->has_y || command->has_z))
@@ -122,6 +168,7 @@ GCodeStatus GCode_Parse(const char *line, GCodeCommand *command)
           if (command->has_i || command->has_j)
               return GCODE_BAD_PARAMETERS;
       }
+      //For custom g code commands because they cannot include movement
       else
       {
           /* The project's custom G94..G99 take no coordinate parameters. */
@@ -129,10 +176,11 @@ GCodeStatus GCode_Parse(const char *line, GCodeCommand *command)
               command->has_i || command->has_j || command->has_f)
               return GCODE_BAD_PARAMETERS;
       }
-
+      //Parsing was successful
       return GCODE_OK;
   }
 
+//Intereprets G Code status for serial display
   const char *GCode_StatusText(GCodeStatus status)
   {
       switch (status)

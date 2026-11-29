@@ -23,8 +23,9 @@ typedef enum
     GCODE_UNSUPPORTED
 } GCodeStatus;
 
-/* Parses ONE null-terminated line. Never moves any hardware. */
+// Parses a NULL terminated line but does not move
 GCodeStatus GCode_Parse(const char *line, GCodeCommand *command);
+
 const char *GCode_StatusText(GCodeStatus status);
 
 #endif /* GCODE_H_ */

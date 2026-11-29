@@ -5,6 +5,7 @@ extern TIM_HandleTypeDef htim3;
 extern TIM_HandleTypeDef htim5;
 
 
+//Initialzes the end effector
 HAL_StatusTypeDef EndEffector_Init(void)
 {
     // Ensure motor is initially stopped
@@ -33,6 +34,7 @@ HAL_StatusTypeDef EndEffector_Init(void)
     return HAL_OK;
 }
 
+//Runs the motor
 void EndEffector_MotorRun(bool clockwise, uint8_t dutyPercent)
 {
     // Limit duty cycle to 100%
@@ -72,6 +74,7 @@ void EndEffector_MotorRun(bool clockwise, uint8_t dutyPercent)
     __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, pulse);
 }
 
+//Stops the motor
 void EndEffector_MotorStop(void)
 {
     // Set PWM to 0%
