@@ -251,6 +251,7 @@ GCodeStatus GCode_Parse(const char *line, GCodeCommand *command)
       return GCODE_OK;
   }
 
+  //Calculates the arc plan and returns the status
  GCodeStatus GCode_PlanArc(
 		 const GCodeCommand *command,
 		 const GCodePosition *current,
@@ -306,6 +307,7 @@ GCodeStatus GCode_Parse(const char *line, GCodeCommand *command)
         plan->radius = startRadius;
 
         // Determine the two angles using atan2()
+        //Correctly handles four quadrants
         plan->startAngle = atan2(
             current->y - plan->centerY,
             current->x - plan->centerX);
@@ -340,5 +342,41 @@ GCodeStatus GCode_Parse(const char *line, GCodeCommand *command)
         plan->segments = (uint32_t)fmax(1.0, count);
 
         return GCODE_OK;
+ }
+
+ //Calculates each interpolation point
+ //Returns the status
+ //Takes arguments for the Arc plan struct which is now immutable, the index and the target position
+ GCodeStatus GCode_ArcPoint(
+     const GCodeArcPlan *plan,
+     uint32_t index,
+     GCodePosition *point)
+ {
+	 //Arguments arent valid
+     if (plan == NULL || point == NULL ||
+         plan->segments == 0 ||
+         index > plan->segments)
+         return GCODE_BAD_PARAMETERS;
+
+     double fraction =
+         (double)index / (double)plan->segments;
+
+     // Clockwise movement decreases the angle
+     double angle =
+         plan->startAngle - fraction * plan->sweepAngle;
+
+     point->x =
+         plan->centerX + plan->radius * cos(angle);
+
+     point->y =
+         plan->centerY + plan->radius * sin(angle);
+
+     point->z = plan->start.z;
+
+     // Ensure the final point exactly matches the G-code
+     if (index == plan->segments)
+         *point = plan->target;
+
+     return GCODE_OK;
  }
 

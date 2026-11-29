@@ -577,43 +577,87 @@ yMotorRunning = 0;
 
   }
 
-  const char *testLines[] = {
-      "G02 X10 Y10 I10 J0 F600",
-      "G94",
-      "G97",
-      "G95",
-      "G96",
-      "G98",
-      "G99",
-      "G02 X10 Y10"
-  };
 
-  for (size_t i = 0;
-       i < sizeof(testLines) / sizeof(testLines[0]);
-       i++)
+  GCodeCommand command;
+  GCodeLinearPlan plan;
+  GCodePosition current;
+  GCodeStatus status;
+
+  // ======================================
+  // First command: Move Y to 1 mm
+  // ======================================
+
+  // Read the current machine position
+  current.x = x_position;
+  current.y = y_position;
+  current.z = z_position;
+
+  status = GCode_Parse("G01 Y1 F300", &command);
+
+  if (status == GCODE_OK)
   {
-      GCodeCommand cmd;
+      status = GCode_PlanLinear(
+          &command,
+          &current,
+          &plan);
+  }
 
-      GCodeStatus status =
-          GCode_Parse(testLines[i], &cmd);
+  if (status == GCODE_OK)
+  {
+      printPosition(plan.target.x,
+                    plan.target.y,
+                    plan.target.z);
 
-      char buffer[128];
-
-      int len = snprintf(buffer, sizeof(buffer),
-          "%s -> %s (G%02u)\r\n",
-          testLines[i],
-          GCode_StatusText(status),
-          (unsigned int)cmd.number);
-
-      if (len > 0 && len < (int)sizeof(buffer))
+      if (!xMotorRunning && !yMotorRunning)
       {
-          HAL_UART_Transmit(&huart1,
-                            (uint8_t *)buffer,
-                            (uint16_t)len,
-                            1000);
+          line_move_xy_mm(
+              x_position,
+              y_position,
+              plan.target.x,
+              plan.target.y,
+              plan.feedRate);
       }
   }
 
+  printPosition(x_position, y_position, z_position);
+
+  // ======================================
+  // Second command: Return Y to 0 mm
+  // ======================================
+
+  // Update the starting position after the first movement
+  current.x = x_position;
+  current.y = y_position;
+  current.z = z_position;
+
+  status = GCode_Parse("G01 Y0 F300", &command);
+
+  if (status == GCODE_OK)
+  {
+      status = GCode_PlanLinear(
+          &command,
+          &current,
+          &plan);
+  }
+
+  if (status == GCODE_OK)
+  {
+      printPosition(plan.target.x,
+                    plan.target.y,
+                    plan.target.z);
+
+      if (!xMotorRunning && !yMotorRunning)
+      {
+          line_move_xy_mm(
+              x_position,
+              y_position,
+              plan.target.x,
+              plan.target.y,
+              plan.feedRate);
+      }
+  }
+
+  printPosition(x_position, y_position, z_position);
 
   /* USER CODE END 2 */
 

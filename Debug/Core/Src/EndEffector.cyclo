@@ -1,5 +1,5 @@
-../Core/Src/EndEffector.c:8:19:EndEffector_Init	3
-../Core/Src/EndEffector.c:36:6:EndEffector_MotorRun	4
-../Core/Src/EndEffector.c:75:6:EndEffector_MotorStop	1
-../Core/Src/EndEffector.c:86:9:EndEffector_GetEncoderCount	1
-../Core/Src/EndEffector.c:91:6:EndEffector_ResetEncoder	1
+../Core/Src/EndEffector.c:9:19:EndEffector_Init	3
+../Core/Src/EndEffector.c:38:6:EndEffector_MotorRun	4
+../Core/Src/EndEffector.c:78:6:EndEffector_MotorStop	1
+../Core/Src/EndEffector.c:89:9:EndEffector_GetEncoderCount	1
+../Core/Src/EndEffector.c:94:6:EndEffector_ResetEncoder	1

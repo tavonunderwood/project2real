@@ -36,7 +36,7 @@ typedef struct
     double z;
 } GCodePosition;
 
-//Another struct with relative targets, distances, feed rates and associated time
+//Another struct with relative targets, distances, feed rates and associated time for linear planning
 typedef struct
 {
 	//nested struct
@@ -62,6 +62,7 @@ GCodeStatus GCode_PlanLinear(
 	//calculated results are stored and updated here
     GCodeLinearPlan *plan);
 
+//struct for arc planning
 typedef struct
 {
     GCodePosition start;
