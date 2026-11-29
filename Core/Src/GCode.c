@@ -7,6 +7,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define GCODE_PI 3.14159265358979323846
+#define GCODE_ARC_SEGMENT_MM 2.0
+
 /* Only the commands needed by this project are accepted. */
 static bool supported_command(unsigned int number)
 {
@@ -194,6 +197,148 @@ GCodeStatus GCode_Parse(const char *line, GCodeCommand *command)
       }
   }
 
+  // Calculated linear GCode Plan
+  //Returns GCodeStatus indicating result
+  GCodeStatus GCode_PlanLinear(
+      const GCodeCommand *command,
+      const GCodePosition *current,
+      GCodeLinearPlan *plan)
+  {
+      // Check for invalid pointers
+      if (command == NULL || current == NULL || plan == NULL)
+          return GCODE_BAD_SYNTAX;
 
+      // This function only handles G01 straight line movement
+      if (command->number != 1)
+          return GCODE_UNSUPPORTED;
 
+      // Require a positive feed rate for now
+      if (!command->has_f || command->f <= 0.0)
+          return GCODE_BAD_PARAMETERS;
+
+      // Start with the current position
+      plan->target = *current;
+
+      // Update coordinates provided by the G-code
+      if (command->has_x)
+          plan->target.x = command->x;
+
+      if (command->has_y)
+          plan->target.y = command->y;
+
+      if (command->has_z)
+          plan->target.z = command->z;
+
+      // Calculate displacement along each axis
+      plan->dx = plan->target.x - current->x;
+      plan->dy = plan->target.y - current->y;
+      plan->dz = plan->target.z - current->z;
+
+      // Calculate total travel distance
+      plan->distance = sqrt(
+          plan->dx * plan->dx +
+          plan->dy * plan->dy +
+          plan->dz * plan->dz
+      );
+
+      // Store feed rate
+      plan->feedRate = command->f;
+
+      // Calculate ideal movement time in seconds
+      plan->estimatedTime =
+          60.0 * plan->distance / plan->feedRate;
+
+      return GCODE_OK;
+  }
+
+ GCodeStatus GCode_PlanArc(
+		 const GCodeCommand *command,
+		 const GCodePosition *current,
+		 GCodeArcPlan *plan)
+ {
+
+     // Check for invalid pointers
+     if (command == NULL || current == NULL || plan == NULL)
+         return GCODE_BAD_SYNTAX;
+
+     // This function only handles G02 circular movement
+     if (command->number != 2)
+         return GCODE_UNSUPPORTED;
+
+     // Require endpoint, center offsets, and positive feed rate
+        if (!command->has_x || !command->has_y ||
+            !command->has_i || !command->has_j ||
+            !command->has_f || command->f <= 0.0 ||
+            command->has_z)
+        {
+            return GCODE_BAD_PARAMETERS;
+        }
+
+        plan->start = *current;
+        plan->target = *current;
+
+        plan->target.x = command->x;
+        plan->target.y = command->y;
+
+        // I and J are offsets from the starting point
+        plan->centerX = current->x + command->i;
+        plan->centerY = current->y + command->j;
+
+        // Calculate radius at starting and ending points
+        double startRadius = hypot(
+            current->x - plan->centerX,
+            current->y - plan->centerY);
+
+        double endRadius = hypot(
+            plan->target.x - plan->centerX,
+            plan->target.y - plan->centerY);
+
+        if (!isfinite(startRadius) || !isfinite(endRadius) ||
+            startRadius <= 0.0)
+            return GCODE_BAD_PARAMETERS;
+
+        // Both points must lie on approximately the same circle
+        double tolerance = fmax(0.05, startRadius * 0.001);
+
+        if (fabs(startRadius - endRadius) > tolerance)
+            return GCODE_BAD_PARAMETERS;
+
+        plan->radius = startRadius;
+
+        // Determine the two angles using atan2()
+        plan->startAngle = atan2(
+            current->y - plan->centerY,
+            current->x - plan->centerX);
+
+        double endAngle = atan2(
+            plan->target.y - plan->centerY,
+            plan->target.x - plan->centerX);
+
+        // Positive clockwise angular travel
+        plan->sweepAngle = plan->startAngle - endAngle;
+
+        if (plan->sweepAngle <= 0.0)
+            plan->sweepAngle += 2.0 * GCODE_PI;
+
+        // Arc length and ideal travel time
+        plan->arcLength = plan->radius * plan->sweepAngle;
+        plan->feedRate = command->f;
+        plan->estimatedTime =
+            60.0 * plan->arcLength / plan->feedRate;
+
+        if (!isfinite(plan->arcLength) ||
+            !isfinite(plan->estimatedTime))
+            return GCODE_BAD_PARAMETERS;
+
+        // Divide the arc into short linear segments
+        double count = ceil(
+            plan->arcLength / GCODE_ARC_SEGMENT_MM);
+
+        if (!isfinite(count) || count > 10000.0)
+            return GCODE_BAD_PARAMETERS;
+
+        plan->segments = (uint32_t)fmax(1.0, count);
+
+        return GCODE_OK;
+ }
 

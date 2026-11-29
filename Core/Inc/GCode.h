@@ -28,4 +28,71 @@ GCodeStatus GCode_Parse(const char *line, GCodeCommand *command);
 
 const char *GCode_StatusText(GCodeStatus status);
 
+//struct for x, y and z target position
+typedef struct
+{
+    double x;
+    double y;
+    double z;
+} GCodePosition;
+
+//Another struct with relative targets, distances, feed rates and associated time
+typedef struct
+{
+	//nested struct
+    GCodePosition target;
+
+    double dx;
+    double dy;
+    double dz;
+
+    double distance;
+    double feedRate;
+    double estimatedTime;
+
+} GCodeLinearPlan;
+
+// Linear plan prototype
+GCodeStatus GCode_PlanLinear(
+		//parsed gCode
+		//command and current should not be modified
+    const GCodeCommand *command,
+	//current coordinates
+    const GCodePosition *current,
+	//calculated results are stored and updated here
+    GCodeLinearPlan *plan);
+
+typedef struct
+{
+    GCodePosition start;
+    GCodePosition target;
+
+    double centerX;
+    double centerY;
+
+    double radius;
+    double startAngle;
+    double sweepAngle;
+
+    double arcLength;
+    double feedRate;
+    double estimatedTime;
+
+    uint32_t segments;
+
+} GCodeArcPlan;
+
+GCodeStatus GCode_PlanArc(
+
+	const GCodeCommand *command,
+	const GCodePosition *current,
+	GCodeArcPlan *plan
+);
+
+GCodeStatus GCode_ArcPoint(
+    const GCodeArcPlan *plan,
+    uint32_t index,
+    GCodePosition *point);
+
+
 #endif /* GCODE_H_ */
