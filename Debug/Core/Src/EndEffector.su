@@ -1,0 +1,5 @@
+../Core/Src/EndEffector.c:8:19:EndEffector_Init	8	static
+../Core/Src/EndEffector.c:36:6:EndEffector_MotorRun	24	static
+../Core/Src/EndEffector.c:75:6:EndEffector_MotorStop	8	static
+../Core/Src/EndEffector.c:86:9:EndEffector_GetEncoderCount	4	static
+../Core/Src/EndEffector.c:91:6:EndEffector_ResetEncoder	4	static
