@@ -8,7 +8,7 @@
 #include <string.h>
 
 #define GCODE_PI 3.14159265358979323846
-#define GCODE_ARC_SEGMENT_MM 2.0
+#define GCODE_ARC_SEGMENT_MM 0.25
 
 /* Only the commands needed by this project are accepted. */
 static bool supported_command(unsigned int number)
@@ -275,6 +275,7 @@ GCodeStatus GCode_Parse(const char *line, GCodeCommand *command)
             return GCODE_BAD_PARAMETERS;
         }
 
+        //Sets the start and target to te dereferenced pointer current
         plan->start = *current;
         plan->target = *current;
 
@@ -346,7 +347,7 @@ GCodeStatus GCode_Parse(const char *line, GCodeCommand *command)
 
  //Calculates each interpolation point
  //Returns the status
- //Takes arguments for the Arc plan struct which is now immutable, the index and the target position
+ //Takes arguments for the Arc plan struct which is now immutable, the index(iteration) and the target position
  GCodeStatus GCode_ArcPoint(
      const GCodeArcPlan *plan,
      uint32_t index,

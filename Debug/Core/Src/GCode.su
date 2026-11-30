@@ -3,4 +3,4 @@
 ../Core/Src/GCode.c:187:15:GCode_StatusText	16	static
 ../Core/Src/GCode.c:202:15:GCode_PlanLinear	32	static
 ../Core/Src/GCode.c:255:14:GCode_PlanArc	128	static
-../Core/Src/GCode.c:350:14:GCode_ArcPoint	56	static
+../Core/Src/GCode.c:351:14:GCode_ArcPoint	56	static

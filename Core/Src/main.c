@@ -579,24 +579,22 @@ yMotorRunning = 0;
 
 
   GCodeCommand command;
-  GCodeLinearPlan plan;
-  GCodePosition current;
-  GCodeStatus status;
+  GCodeArcPlan plan;
 
-  // ======================================
-  // First command: Move Y to 1 mm
-  // ======================================
+  GCodePosition current = {
+      x_position,
+      y_position,
+      z_position
+  };
 
-  // Read the current machine position
-  current.x = x_position;
-  current.y = y_position;
-  current.z = z_position;
+  // Parse G-code
+  GCodeStatus status =
+      GCode_Parse("G02 X-2 Y-2 I-2 J0 F300", &command);
 
-  status = GCode_Parse("G01 Y1 F300", &command);
-
+  // Plan the arc
   if (status == GCODE_OK)
   {
-      status = GCode_PlanLinear(
+      status = GCode_PlanArc(
           &command,
           &current,
           &plan);
@@ -604,60 +602,53 @@ yMotorRunning = 0;
 
   if (status == GCODE_OK)
   {
-      printPosition(plan.target.x,
-                    plan.target.y,
-                    plan.target.z);
+      // Keep disabled until points have been verified
+      const bool enableMotionTest = true;
 
-      if (!xMotorRunning && !yMotorRunning)
+      for (uint32_t i = 1; i <= plan.segments; i++)
       {
-          line_move_xy_mm(
-              x_position,
-              y_position,
-              plan.target.x,
-              plan.target.y,
-              plan.feedRate);
+          GCodePosition nextPoint;
+
+          // Calculate the next point along the arc
+          status = GCode_ArcPoint(
+              &plan,
+              i,
+              &nextPoint);
+
+          if (status != GCODE_OK)
+              break;
+
+          // Print the planned destination
+          printPosition(nextPoint.x,
+                        nextPoint.y,
+                        nextPoint.z);
+
+          if (enableMotionTest)
+          {
+              // Prevent TIM6 and the DWT step generator
+              // from commanding X/Y simultaneously
+              if (xMotorRunning || yMotorRunning)
+                  break;
+
+              // Move from the actual recorded position
+              // to the next point on the arc
+              line_move_xy_mm(
+                  x_position,
+                  y_position,
+                  nextPoint.x,
+                  nextPoint.y,
+                  plan.feedRate);
+          }
+      }
+
+      if (enableMotionTest)
+      {
+          // Print final recorded machine position
+          printPosition(x_position,
+                        y_position,
+                        z_position);
       }
   }
-
-  printPosition(x_position, y_position, z_position);
-
-  // ======================================
-  // Second command: Return Y to 0 mm
-  // ======================================
-
-  // Update the starting position after the first movement
-  current.x = x_position;
-  current.y = y_position;
-  current.z = z_position;
-
-  status = GCode_Parse("G01 Y0 F300", &command);
-
-  if (status == GCODE_OK)
-  {
-      status = GCode_PlanLinear(
-          &command,
-          &current,
-          &plan);
-  }
-
-  if (status == GCODE_OK)
-  {
-      printPosition(plan.target.x,
-                    plan.target.y,
-                    plan.target.z);
-
-      if (!xMotorRunning && !yMotorRunning)
-      {
-          line_move_xy_mm(
-              x_position,
-              y_position,
-              plan.target.x,
-              plan.target.y,
-              plan.feedRate);
-      }
-  }
-
-  printPosition(x_position, y_position, z_position);
 
   /* USER CODE END 2 */
 
@@ -1366,6 +1357,90 @@ void Calibrate()
 		calibrated = 1;
 		break;
 	}
+}
+
+bool GCode_ExecuteLine(const char *line)
+{
+	GCodeCommand command;
+	GCodeStatus status = GCode_parse(*line, &command);
+	if (status != GCODE_OK)
+	{
+		return false;
+	}
+	GCodePosition current = {xposition, yposition, zposition};
+	//Handles all cases for this project
+    switch (command.number)
+    {
+        case 0:
+            // Rapid positioning (implement separately)
+            return false;
+
+        case 1:
+            // G01 linear movement
+        	GCodeLinearPlan plan;
+        	GCodeStatus status = GCodePlan_PlanLinear(&command, &current, &plan);
+        	if (status != GCODE_OK)
+        	{
+        		return false;
+        	}
+        	if (!xMotorRunning || !yMotorRunning)
+        	{
+        		line_move_xy(current.x, current.y, plan.target.x, plan.target.y, plan.feedrate);
+        	}
+
+            break;
+
+        case 2:
+            // G02 clockwise circular movement
+        	GCodeArcPlan plan;
+        	status = GCodePlan_PlanArc(&command, &current, &plan);
+        	if (status != GCODE_OK)
+        	{
+        		return false;
+        	}
+        	for (int i = 1; i < plan.segments; i ++)
+        	{
+        		GCodePosition nextPoint;
+        		if (!xMotorRunning || !yMotorRunning)
+        		{
+        			GCodeStatus status = GCode_ArcPoint(&plan, i, &nextPoint);
+                	if (status != GCODE_OK)
+                	{
+                		return false;
+                	}
+        		}
+        	}
+            break;
+
+        case 94:
+            // Request camera position from myRIO
+            break;
+
+        case 95:
+            // Bolt insertion
+            break;
+
+        case 96:
+            // Electromagnet OFF
+            break;
+
+        case 97:
+            // Electromagnet ON
+            break;
+
+        case 98:
+            // Rotate and descend
+            break;
+
+        case 99:
+            // Lower Z to proximity sensor
+            break;
+
+        default:
+            return false;
+    }
+    return false;
+
 }
 
 void HAL_GPIO_EXTI_Rising_Callback(uint16_t GPIO_Pin)
