@@ -26,6 +26,7 @@ typedef enum
 // Parses a NULL terminated line but does not move
 GCodeStatus GCode_Parse(const char *line, GCodeCommand *command);
 
+//returns a text converted version of the provided GCode Status for serial debugging
 const char *GCode_StatusText(GCodeStatus status);
 
 //struct for x, y and z target position

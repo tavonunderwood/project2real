@@ -100,6 +100,14 @@ UART_HandleTypeDef huart2;
 
 //SD_HandleTypeDef hsd1;
 
+#define RX_SIZE 10
+
+uint8_t rxData[RX_SIZE];
+
+
+volatile uint8_t dataReady = 0;
+
+
 //Can now turn this on and off to control motor
 volatile uint8_t zMotorRunning = 0;
 volatile uint8_t yMotorRunning = 0;
@@ -281,6 +289,7 @@ void line_move_xyz_mm(
         uint32_t cycles_target = (uint32_t)((HAL_RCC_GetHCLKFreq()/1e6) * step_interval_us);
         while ((DWT->CYCCNT - t0) < cycles_target) { __NOP(); }
         delay_us(IDLE_US);
+    }
 }
 //linear movement
 void line_move_xy_mm(double x_mm, double y_mm,
@@ -1450,12 +1459,12 @@ void Calibrate()
 bool GCode_ExecuteLine(const char *line)
 {
 	GCodeCommand command;
-	GCodeStatus status = GCode_parse(line, &command);
+	GCodeStatus status = GCode_Parse(line, &command);
 	if (status != GCODE_OK)
 	{
 		return false;
 	}
-	GCodePosition current = {xposition, yposition, zposition};
+	GCodePosition current = {x_position, y_position, z_position};
 	//Handles all cases for this project
     switch (command.number)
     {
@@ -1543,7 +1552,39 @@ bool GCode_ExecuteLine(const char *line)
 
         case 94:
             // Request camera position from myRIO
+        {
+            double offsetX;
+            double offsetY;
+
+            if (!G94_RequestPosition(&offsetX, &offsetY))
+            {
+                // Communication or parsing failed
+                return false;
+            }
+
+            char buffer[100];
+
+            int len = snprintf(buffer, sizeof(buffer),
+                "Camera Offset: X%.2f Y%.2f\r\n",
+                offsetX,
+                offsetY);
+
+            if (len > 0 && len < (int)sizeof(buffer))
+            {
+                HAL_UART_Transmit(
+                    &huart1,
+                    (uint8_t *)buffer,
+                    (uint16_t)len,
+                    1000);
+            }
+
+            // Communication successful, but alignment
+            // has not yet been verified or corrected.
+            return false;
             break;
+        }
+
+
 
         case 95:
             // Bolt insertion
@@ -1570,6 +1611,122 @@ bool GCode_ExecuteLine(const char *line)
     }
     return false;
 
+}
+
+static bool G94_RequestPosition(double *offsetX,
+                         double *offsetY)
+{
+
+    if (offsetX == NULL || offsetY == NULL)
+        return false;
+
+    const char request[] = "SEND POSITION";
+
+    // Send request to myRIO
+    if (HAL_UART_Transmit(
+            &huart2,
+            (uint8_t *)request,
+            sizeof(request) - 1,
+            1000) != HAL_OK)
+    {
+        return false;
+    }
+
+    char response[40];
+    uint32_t index = 0;
+
+    uint32_t startTime = HAL_GetTick();
+    bool started = false;
+
+    // Wait for response, with an overall timeout
+    while (HAL_GetTick() - startTime < 12000)
+    {
+        uint8_t received;
+
+        HAL_StatusTypeDef result = HAL_UART_Receive(&huart2, &received, 1, 100);
+        if (result != HAL_OK)
+            continue;
+
+        // Ignore anything before the start of a packet
+        if (!started)
+        {
+            if (received != 'X')
+                continue;
+
+            started = true;
+        }
+
+        // Newline marks end of response
+        if (received == '\n')
+        {
+            response[index] = '\0';
+
+            return G94_ParsePosition(response, offsetX, offsetY);
+        }
+
+        // Ignore carriage returns
+        if (received == '\r')
+            continue;
+
+        // Prevent buffer overflow
+        if (index >= sizeof(response) - 1)
+            return false;
+
+        response[index++] = (char)received;
+    }
+
+    return false;  // Response timed out
+}
+
+
+//Parses the relative position and returns the results
+static bool G94_ParsePosition(const char *response,
+                              double *offsetX,
+                              double *offsetY)
+{
+    if (response == NULL ||
+        offsetX == NULL ||
+        offsetY == NULL)
+    {
+        return false;
+    }
+
+    // Response must begin with X
+    if (*response != 'X')
+        return false;
+
+    char *end = null;
+
+    // Convert X portion to double
+    double x = strtod(response+1, &end);
+
+    if (end == response + 1 || *end != 'Y' || !isfinite(x))
+    {
+        return false;
+    }
+
+    // Convert Y portion to double
+    const char *yStart = end + 1;
+
+    double y = strtod(yStart, &end);
+
+    if (end == yStart ||*end != '\0' || !isfinite(y))
+    {
+        return false;
+    }
+
+    *offsetX = x;
+    *offsetY = y;
+
+    return true;
+}
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+{
+    if (huart->Instance == USART2)
+    {
+        dataReady = 1;
+    }
 }
 
 void HAL_GPIO_EXTI_Rising_Callback(uint16_t GPIO_Pin)

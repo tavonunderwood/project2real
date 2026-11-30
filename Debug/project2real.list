@@ -23,25 +23,25 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   ALLOC
   9 .ARM.attributes 00000036  00000000  00000000  000131d8  2**0
                   CONTENTS, READONLY
- 10 .debug_info   0001a66b  00000000  00000000  0001320e  2**0
+ 10 .debug_info   0001a989  00000000  00000000  0001320e  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 11 .debug_abbrev 00003125  00000000  00000000  0002d879  2**0
+ 11 .debug_abbrev 00003126  00000000  00000000  0002db97  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 12 .debug_aranges 00001540  00000000  00000000  000309a0  2**3
+ 12 .debug_aranges 00001550  00000000  00000000  00030cc0  2**3
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 13 .debug_rnglists 000010a0  00000000  00000000  00031ee0  2**0
+ 13 .debug_rnglists 000010ae  00000000  00000000  00032210  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 14 .debug_macro  00033f32  00000000  00000000  00032f80  2**0
+ 14 .debug_macro  00033f32  00000000  00000000  000332be  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 15 .debug_line   0001a2b8  00000000  00000000  00066eb2  2**0
+ 15 .debug_line   0001a59f  00000000  00000000  000671f0  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 16 .debug_str    001479a7  00000000  00000000  0008116a  2**0
+ 16 .debug_str    001479e6  00000000  00000000  0008178f  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 17 .comment      00000043  00000000  00000000  001c8b11  2**0
+ 17 .comment      00000043  00000000  00000000  001c9175  2**0
                   CONTENTS, READONLY
- 18 .debug_frame  00007340  00000000  00000000  001c8b54  2**2
+ 18 .debug_frame  00007398  00000000  00000000  001c91b8  2**2
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 19 .debug_line_str 0000006c  00000000  00000000  001cfe94  2**0
+ 19 .debug_line_str 0000006c  00000000  00000000  001d0550  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
 
 Disassembly of section .text:
@@ -2802,7 +2802,7 @@ void printPosition(double xpos, double ypos, double zpos) {
  8001b6c:	00000000 	.word	0x00000000
 
 08001b70 <line_move_xy_mm>:
-
+}
 //linear movement
 void line_move_xy_mm(double x_mm, double y_mm,
                             double x1_mm, double y1_mm,
@@ -3122,6 +3122,7 @@ void line_move_xy_mm(double x_mm, double y_mm,
  8001e3e:	460b      	mov	r3, r1
  8001e40:	4936      	ldr	r1, [pc, #216]	@ (8001f1c <line_move_xy_mm+0x3ac>)
  8001e42:	e9c1 2300 	strd	r2, r3, [r1]
+
         if (HAL_GetTick() - lastPrintTime >= 1000)
  8001e46:	f001 fee7 	bl	8003c18 <HAL_GetTick>
  8001e4a:	ee07 0a90 	vmov	s15, r0
@@ -5877,6 +5878,9 @@ void Calibrate()
  8002fcc:	200004d8 	.word	0x200004d8
 
 08002fd0 <HAL_GPIO_EXTI_Rising_Callback>:
+    return false;
+
+}
 
 void HAL_GPIO_EXTI_Rising_Callback(uint16_t GPIO_Pin)
 {
