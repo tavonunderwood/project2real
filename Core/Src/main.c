@@ -194,7 +194,87 @@ void printPosition(double xpos, double ypos, double zpos) {
 	}
 
 }
+void line_move_xyz_mm(double dx, double dy, double dz)
+{
+	double L = sqrt(dx*dx + dy*dy + dz*dz);
+	if (L= 0.0) return;
 
+	int32_t sx_total = (int32_t) llround(dx * STEPS_PER_MM);
+	int32_t sy_total = (int32_t) llround(dy * STEPS_PER_MM);
+	int32_t sz_total = (int32_t) llround(dz * STEPS_PER_MM);
+
+    if (sx_total >=0){
+    	HAL_GPIO_WritePin(X_DIR_PORT,X_DIR_PIN, RESET);
+    }
+    else
+    {
+    	HAL_GPIO_WritePin(X_DIR_PORT,X_DIR_PIN, SET);
+    }
+
+    if (sy_total >=0){
+    	HAL_GPIO_WritePin(Y_DIR_PORT,Y_DIR_PIN, SET);
+	}
+	else
+	{
+		HAL_GPIO_WritePin(Y_DIR_PORT,Y_DIR_PIN, RESET);
+	}
+
+    if (sz_total >=0){
+    	HAL_GPIO_WritePin(Z_DIR_PORT,Z_DIR_PIN, RESET);
+    }
+    else
+    {
+    	HAL_GPIO_WritePin(Z_DIR_PORT,Z_DIR_PIN, SET);
+    }
+
+    int32_t ax = llabs(sx_total); //abs of long integer
+    int32_t ay = llabs(sy_total);
+    int32_t az = llabs(sz_total);
+
+    int32_t n_steps = max(ax, ay, az);
+
+    if (n_steps == 0) return;
+
+    /* Feed control: total time to traverse length L at feed F */
+    double feed_mm_s = feed_mm_min / 60.0;
+    double total_s = L / feed_mm_s;
+    double step_interval_us = (total_s * 1e6) / n_steps;
+
+    /* DDA accumulators */
+    int32_t err_x = 0, err_y = 0, err_z = 0;
+    int32_t x_steps = 0, y_steps = 0, z_steps = 0;
+
+    for (int32_t i = 0; i < n_steps; ++i) {
+        uint32_t t0 = DWT->CYCCNT;
+
+        /* Decide stepping this tick */
+        err_x += ax;
+        err_y += ay;
+        err_z += az;
+
+        bool do_x = false, do_y = false, do_z = false;
+        if (err_x >= n_steps) { err_x -= n_steps; do_x = true; }
+        if (err_y >= n_steps) { err_y -= n_steps; do_y = true; }
+        if (err_z >= n_steps) { err_z -= n_steps; do_z = true; }
+
+        /* Pulse the axes that step this tick; simultaneous when both true */
+        if (do_x) { step_pulse(X_STEP_PORT, X_STEP_PIN); x_steps += (sx_total>=0)?+1:-1; x_position +=  (sx_total >= 0) ? (1.0 / STEPS_PER_MM) : -(1.0 / STEPS_PER_MM);}
+        if (do_y) { step_pulse(Y_STEP_PORT, Y_STEP_PIN); y_steps += (sy_total>=0)?+1:-1; y_position += (sy_total >= 0) ? (1.0 / STEPS_PER_MM) : -(1.0 / STEPS_PER_MM);}
+        if (HAL_GetTick() - lastPrintTime >= 1000)
+		{
+			lastPrintTime = HAL_GetTick();
+			printPosition(x_position, y_position, z_position);
+		}
+        /* pace loop to match desired feed */
+        uint32_t cycles_target = (uint32_t)((HAL_RCC_GetHCLKFreq()/1e6) * step_interval_us);
+        while ((DWT->CYCCNT - t0) < cycles_target) { __NOP(); }
+        delay_us(IDLE_US);
+
+
+
+
+
+}
 //linear movement
 void line_move_xy_mm(double x_mm, double y_mm,
                             double x1_mm, double y1_mm,
@@ -257,6 +337,7 @@ void line_move_xy_mm(double x_mm, double y_mm,
         /* Pulse the axes that step this tick; simultaneous when both true */
         if (do_x) { step_pulse(X_STEP_PORT, X_STEP_PIN); x_steps += (sx_total>=0)?+1:-1; x_position +=  (sx_total >= 0) ? (1.0 / STEPS_PER_MM) : -(1.0 / STEPS_PER_MM);}
         if (do_y) { step_pulse(Y_STEP_PORT, Y_STEP_PIN); y_steps += (sy_total>=0)?+1:-1; y_position += (sy_total >= 0) ? (1.0 / STEPS_PER_MM) : -(1.0 / STEPS_PER_MM);}
+        if (do_z) { step_pulse(Z_STEP_PORT, Z_STEP_PIN); z_steps += (sz_total>=0)?+1:-1; z_position +=  (sz_total >= 0) ? (1.0 / STEPS_PER_MM) : -(1.0 / STEPS_PER_MM);}
         if (HAL_GetTick() - lastPrintTime >= 1000)
 		{
 			lastPrintTime = HAL_GetTick();
@@ -1385,7 +1466,7 @@ bool GCode_ExecuteLine(const char *line)
         	}
         	if (!xMotorRunning || !yMotorRunning)
         	{
-        		line_move_xy(current.x, current.y, plan.target.x, plan.target.y, plan.feedrate);
+        		line_move_xyz(current.dx, current.dy, current.dz, plan.feedrate);
         	}
 
             break;
