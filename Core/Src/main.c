@@ -194,10 +194,14 @@ void printPosition(double xpos, double ypos, double zpos) {
 	}
 
 }
-void line_move_xyz_mm(double dx, double dy, double dz)
+void line_move_xyz_mm(
+    double dx,
+    double dy,
+    double dz,
+    double feed_mm_min)
 {
 	double L = sqrt(dx*dx + dy*dy + dz*dz);
-	if (L= 0.0) return;
+	if (L == 0.0) return;
 
 	int32_t sx_total = (int32_t) llround(dx * STEPS_PER_MM);
 	int32_t sy_total = (int32_t) llround(dy * STEPS_PER_MM);
@@ -231,10 +235,17 @@ void line_move_xyz_mm(double dx, double dy, double dz)
     int32_t ay = llabs(sy_total);
     int32_t az = llabs(sz_total);
 
-    int32_t n_steps = max(ax, ay, az);
+    int32_t n_steps = ax;
+
+    if (ay > n_steps)
+        n_steps = ay;
+
+    if (az > n_steps)
+        n_steps = az;
 
     if (n_steps == 0) return;
-
+    if (!isfinite(feed_mm_min) || feed_mm_min <= 0.0)
+        return;
     /* Feed control: total time to traverse length L at feed F */
     double feed_mm_s = feed_mm_min / 60.0;
     double total_s = L / feed_mm_s;
@@ -260,6 +271,7 @@ void line_move_xyz_mm(double dx, double dy, double dz)
         /* Pulse the axes that step this tick; simultaneous when both true */
         if (do_x) { step_pulse(X_STEP_PORT, X_STEP_PIN); x_steps += (sx_total>=0)?+1:-1; x_position +=  (sx_total >= 0) ? (1.0 / STEPS_PER_MM) : -(1.0 / STEPS_PER_MM);}
         if (do_y) { step_pulse(Y_STEP_PORT, Y_STEP_PIN); y_steps += (sy_total>=0)?+1:-1; y_position += (sy_total >= 0) ? (1.0 / STEPS_PER_MM) : -(1.0 / STEPS_PER_MM);}
+        if (do_z) { step_pulse(Z_STEP_PORT, Z_STEP_PIN); z_steps += (sz_total>=0)?+1:-1; z_position +=  (sz_total >= 0) ? (1.0 / STEPS_PER_MM) : -(1.0 / STEPS_PER_MM);}
         if (HAL_GetTick() - lastPrintTime >= 1000)
 		{
 			lastPrintTime = HAL_GetTick();
@@ -269,11 +281,6 @@ void line_move_xyz_mm(double dx, double dy, double dz)
         uint32_t cycles_target = (uint32_t)((HAL_RCC_GetHCLKFreq()/1e6) * step_interval_us);
         while ((DWT->CYCCNT - t0) < cycles_target) { __NOP(); }
         delay_us(IDLE_US);
-
-
-
-
-
 }
 //linear movement
 void line_move_xy_mm(double x_mm, double y_mm,
@@ -337,7 +344,7 @@ void line_move_xy_mm(double x_mm, double y_mm,
         /* Pulse the axes that step this tick; simultaneous when both true */
         if (do_x) { step_pulse(X_STEP_PORT, X_STEP_PIN); x_steps += (sx_total>=0)?+1:-1; x_position +=  (sx_total >= 0) ? (1.0 / STEPS_PER_MM) : -(1.0 / STEPS_PER_MM);}
         if (do_y) { step_pulse(Y_STEP_PORT, Y_STEP_PIN); y_steps += (sy_total>=0)?+1:-1; y_position += (sy_total >= 0) ? (1.0 / STEPS_PER_MM) : -(1.0 / STEPS_PER_MM);}
-        if (do_z) { step_pulse(Z_STEP_PORT, Z_STEP_PIN); z_steps += (sz_total>=0)?+1:-1; z_position +=  (sz_total >= 0) ? (1.0 / STEPS_PER_MM) : -(1.0 / STEPS_PER_MM);}
+
         if (HAL_GetTick() - lastPrintTime >= 1000)
 		{
 			lastPrintTime = HAL_GetTick();
@@ -1443,7 +1450,7 @@ void Calibrate()
 bool GCode_ExecuteLine(const char *line)
 {
 	GCodeCommand command;
-	GCodeStatus status = GCode_parse(*line, &command);
+	GCodeStatus status = GCode_parse(line, &command);
 	if (status != GCODE_OK)
 	{
 		return false;
@@ -1457,41 +1464,82 @@ bool GCode_ExecuteLine(const char *line)
             return false;
 
         case 1:
-            // G01 linear movement
-        	GCodeLinearPlan plan;
-        	GCodeStatus status = GCodePlan_PlanLinear(&command, &current, &plan);
-        	if (status != GCODE_OK)
-        	{
-        		return false;
-        	}
-        	if (!xMotorRunning || !yMotorRunning)
-        	{
-        		line_move_xyz(current.dx, current.dy, current.dz, plan.feedrate);
-        	}
+        {
+            GCodeLinearPlan plan;
 
-            break;
+            status = GCode_PlanLinear(
+                &command,
+                &current,
+                &plan);
+
+            if (status != GCODE_OK)
+                return false;
+
+            if (xMotorRunning || yMotorRunning || zMotorRunning)
+                return false;
+
+            // Validate travel limits before moving.
+
+            // For now, keep Z disabled until its motion
+            // and limit protection have been verified.
+            if (command.has_z)
+                return false;
+
+            line_move_xy_mm(
+                current.x,
+                current.y,
+                plan.target.x,
+                plan.target.y,
+                plan.feedRate);
+
+            return true;
+        }
 
         case 2:
+        {
             // G02 clockwise circular movement
-        	GCodeArcPlan plan;
-        	status = GCodePlan_PlanArc(&command, &current, &plan);
-        	if (status != GCODE_OK)
-        	{
-        		return false;
-        	}
-        	for (int i = 1; i < plan.segments; i ++)
-        	{
-        		GCodePosition nextPoint;
-        		if (!xMotorRunning || !yMotorRunning)
-        		{
-        			GCodeStatus status = GCode_ArcPoint(&plan, i, &nextPoint);
-                	if (status != GCODE_OK)
-                	{
-                		return false;
-                	}
-        		}
-        	}
+            GCodeArcPlan plan;
+
+            status = GCode_PlanArc(
+                &command,
+                &current,
+                &plan);
+
+            if (status != GCODE_OK)
+                return false;
+
+            if (xMotorRunning || yMotorRunning || zMotorRunning)
+                return false;
+
+            // Before automatic execution, validate every
+            // interpolation point against the machine's limits.
+
+            for (uint32_t i = 1; i <= plan.segments; i++)
+            {
+                GCodePosition nextPoint;
+
+                status = GCode_ArcPoint(
+                    &plan,
+                    i,
+                    &nextPoint);
+
+                if (status != GCODE_OK)
+                    return false;
+
+                // Movement starts from the recorded
+                // position reached by the previous segment.
+
+                line_move_xy_mm(
+                    x_position,
+                    y_position,
+                    nextPoint.x,
+                    nextPoint.y,
+                    plan.feedRate);
+            }
+
+            return true;
             break;
+        }
 
         case 94:
             // Request camera position from myRIO
