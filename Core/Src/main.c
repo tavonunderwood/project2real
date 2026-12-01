@@ -168,6 +168,12 @@ static void MX_TIM5_Init(void);
 static void MX_TIM15_Init(void);
 /* USER CODE BEGIN PFP */
 void Calibrate();
+static bool G94_RequestPosition(double *offsetX,
+                                double *offsetY);
+
+static bool G94_ParsePosition(const char *response,
+                              double *offsetX,
+                              double *offsetY);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -1489,8 +1495,6 @@ bool GCode_ExecuteLine(const char *line)
 
             // Validate travel limits before moving.
 
-            // For now, keep Z disabled until its motion
-            // and limit protection have been verified.
             if (command.has_z)
                 return false;
 
@@ -1695,7 +1699,7 @@ static bool G94_ParsePosition(const char *response,
     if (*response != 'X')
         return false;
 
-    char *end = null;
+    char *end;
 
     // Convert X portion to double
     double x = strtod(response+1, &end);

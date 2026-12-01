@@ -7,41 +7,41 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, ALLOC, LOAD, READONLY, DATA
   1 .text         00011560  08000238  08000238  00001238  2**3
                   CONTENTS, ALLOC, LOAD, READONLY, CODE
-  2 .rodata       000007b8  08011798  08011798  00012798  2**3
+  2 .rodata       000007e8  08011798  08011798  00012798  2**3
                   CONTENTS, ALLOC, LOAD, READONLY, DATA
-  3 .ARM          00000008  08011f50  08011f50  00012f50  2**2
+  3 .ARM          00000008  08011f80  08011f80  00012f80  2**2
                   CONTENTS, ALLOC, LOAD, READONLY, DATA
-  4 .init_array   00000004  08011f58  08011f58  00012f58  2**2
+  4 .init_array   00000004  08011f88  08011f88  00012f88  2**2
                   CONTENTS, ALLOC, LOAD, READONLY, DATA
-  5 .fini_array   00000004  08011f5c  08011f5c  00012f5c  2**2
+  5 .fini_array   00000004  08011f8c  08011f8c  00012f8c  2**2
                   CONTENTS, ALLOC, LOAD, READONLY, DATA
-  6 .data         000001d8  20000000  08011f60  00013000  2**2
+  6 .data         000001d8  20000000  08011f90  00013000  2**2
                   CONTENTS, ALLOC, LOAD, DATA
-  7 .bss          000004a8  200001d8  08012138  000131d8  2**3
+  7 .bss          000004a8  200001d8  08012168  000131d8  2**3
                   ALLOC
-  8 ._user_heap_stack 00000600  20000680  08012138  00013680  2**0
+  8 ._user_heap_stack 00000600  20000680  08012168  00013680  2**0
                   ALLOC
   9 .ARM.attributes 00000036  00000000  00000000  000131d8  2**0
                   CONTENTS, READONLY
- 10 .debug_info   0001a989  00000000  00000000  0001320e  2**0
+ 10 .debug_info   0001abd4  00000000  00000000  0001320e  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 11 .debug_abbrev 00003126  00000000  00000000  0002db97  2**0
+ 11 .debug_abbrev 0000314c  00000000  00000000  0002dde2  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 12 .debug_aranges 00001550  00000000  00000000  00030cc0  2**3
+ 12 .debug_aranges 00001568  00000000  00000000  00030f30  2**3
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 13 .debug_rnglists 000010ae  00000000  00000000  00032210  2**0
+ 13 .debug_rnglists 000010c2  00000000  00000000  00032498  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 14 .debug_macro  00033f32  00000000  00000000  000332be  2**0
+ 14 .debug_macro  00033f38  00000000  00000000  0003355a  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 15 .debug_line   0001a59f  00000000  00000000  000671f0  2**0
+ 15 .debug_line   0001a70a  00000000  00000000  00067492  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 16 .debug_str    001479e6  00000000  00000000  0008178f  2**0
+ 16 .debug_str    00147a6b  00000000  00000000  00081b9c  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 17 .comment      00000043  00000000  00000000  001c9175  2**0
+ 17 .comment      00000043  00000000  00000000  001c9607  2**0
                   CONTENTS, READONLY
- 18 .debug_frame  00007398  00000000  00000000  001c91b8  2**2
+ 18 .debug_frame  00007414  00000000  00000000  001c964c  2**2
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 19 .debug_line_str 0000006c  00000000  00000000  001d0550  2**0
+ 19 .debug_line_str 0000006c  00000000  00000000  001d0a60  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
 
 Disassembly of section .text:
@@ -1808,7 +1808,7 @@ GCodeStatus GCode_Parse(const char *line, GCodeCommand *command)
  8001346:	2302      	movs	r3, #2
  8001348:	e085      	b.n	8001456 <GCode_Parse+0x3ee>
  800134a:	bf00      	nop
- 800134c:	08011d50 	.word	0x08011d50
+ 800134c:	08011d80 	.word	0x08011d80
  8001350:	7fefffff 	.word	0x7fefffff
 
       //Unsupported command was used
@@ -5878,8 +5878,8 @@ void Calibrate()
  8002fcc:	200004d8 	.word	0x200004d8
 
 08002fd0 <HAL_GPIO_EXTI_Rising_Callback>:
-    return false;
-
+        dataReady = 1;
+    }
 }
 
 void HAL_GPIO_EXTI_Rising_Callback(uint16_t GPIO_Pin)
@@ -8018,7 +8018,7 @@ LoopForever:
   ldr   sp, =_estack    /* set stack pointer */
  8003b74:	200c0000 	.word	0x200c0000
 	ldr	r3, =_sidata
- 8003b78:	08011f60 	.word	0x08011f60
+ 8003b78:	08011f90 	.word	0x08011f90
 	ldr	r0, =_sdata
  8003b7c:	20000000 	.word	0x20000000
 	ldr	r3, =_edata
@@ -8105,7 +8105,7 @@ HAL_StatusTypeDef HAL_Init(void)
  8003bde:	bd80      	pop	{r7, pc}
  8003be0:	40022000 	.word	0x40022000
  8003be4:	46020c00 	.word	0x46020c00
- 8003be8:	080117cc 	.word	0x080117cc
+ 8003be8:	080117fc 	.word	0x080117fc
  8003bec:	20000004 	.word	0x20000004
 
 08003bf0 <HAL_IncTick>:
@@ -9138,7 +9138,7 @@ void HAL_GPIO_Init(GPIO_TypeDef  *GPIOx, const GPIO_InitTypeDef *pGPIO_Init)
  80041b8:	e01e      	b.n	80041f8 <HAL_GPIO_Init+0x1c4>
  80041ba:	bf00      	nop
  80041bc:	46020000 	.word	0x46020000
- 80041c0:	08011824 	.word	0x08011824
+ 80041c0:	08011854 	.word	0x08011854
       {
         /* Check the parameters */
         assert_param(IS_GPIO_ALL_INSTANCE(GPIOx));
@@ -13002,7 +13002,7 @@ HAL_StatusTypeDef HAL_RCC_ClockConfig(const RCC_ClkInitTypeDef   *const pRCC_Clk
  8005896:	bd80      	pop	{r7, pc}
  8005898:	46020c00 	.word	0x46020c00
  800589c:	40022000 	.word	0x40022000
- 80058a0:	080117cc 	.word	0x080117cc
+ 80058a0:	080117fc 	.word	0x080117fc
  80058a4:	20000004 	.word	0x20000004
  80058a8:	20000008 	.word	0x20000008
 
@@ -13291,7 +13291,7 @@ uint32_t HAL_RCC_GetSysClockFreq(void)
  8005a98:	4770      	bx	lr
  8005a9a:	bf00      	nop
  8005a9c:	46020c00 	.word	0x46020c00
- 8005aa0:	080117e4 	.word	0x080117e4
+ 8005aa0:	08011814 	.word	0x08011814
  8005aa4:	00f42400 	.word	0x00f42400
  8005aa8:	4b742400 	.word	0x4b742400
  8005aac:	46000000 	.word	0x46000000
@@ -13324,7 +13324,7 @@ uint32_t HAL_RCC_GetHCLKFreq(void)
  8005ad4:	bd80      	pop	{r7, pc}
  8005ad6:	bf00      	nop
  8005ad8:	46020c00 	.word	0x46020c00
- 8005adc:	080117cc 	.word	0x080117cc
+ 8005adc:	080117fc 	.word	0x080117fc
  8005ae0:	20000004 	.word	0x20000004
 
 08005ae4 <HAL_RCC_GetPCLK1Freq>:
@@ -13351,7 +13351,7 @@ uint32_t HAL_RCC_GetPCLK1Freq(void)
  8005b00:	4618      	mov	r0, r3
  8005b02:	bd80      	pop	{r7, pc}
  8005b04:	46020c00 	.word	0x46020c00
- 8005b08:	080117dc 	.word	0x080117dc
+ 8005b08:	0801180c 	.word	0x0801180c
 
 08005b0c <HAL_RCC_GetPCLK2Freq>:
   * @note   Each time PCLK2 changes, this function must be called to update the
@@ -13377,7 +13377,7 @@ uint32_t HAL_RCC_GetPCLK2Freq(void)
  8005b28:	4618      	mov	r0, r3
  8005b2a:	bd80      	pop	{r7, pc}
  8005b2c:	46020c00 	.word	0x46020c00
- 8005b30:	080117dc 	.word	0x080117dc
+ 8005b30:	0801180c 	.word	0x0801180c
 
 08005b34 <HAL_RCC_GetPCLK3Freq>:
   * @note   Each time PCLK3 changes, this function must be called to update the
@@ -13403,7 +13403,7 @@ uint32_t HAL_RCC_GetPCLK3Freq(void)
  8005b50:	4618      	mov	r0, r3
  8005b52:	bd80      	pop	{r7, pc}
  8005b54:	46020c00 	.word	0x46020c00
- 8005b58:	080117dc 	.word	0x080117dc
+ 8005b58:	0801180c 	.word	0x0801180c
 
 08005b5c <HAL_RCC_GetClockConfig>:
   *         will be configured.
@@ -15624,7 +15624,7 @@ void HAL_RCCEx_GetPLL1ClockFreq(PLL1_ClocksTypeDef *PLL1_Clocks)
  8006ac4:	46020c00 	.word	0x46020c00
  8006ac8:	4b742400 	.word	0x4b742400
  8006acc:	46000000 	.word	0x46000000
- 8006ad0:	080117e4 	.word	0x080117e4
+ 8006ad0:	08011814 	.word	0x08011814
 
 08006ad4 <HAL_RCCEx_GetPLL2ClockFreq>:
   *         right PLL2CLK value. Otherwise, any configuration based on this function will be incorrect.
@@ -15940,7 +15940,7 @@ void HAL_RCCEx_GetPLL2ClockFreq(PLL2_ClocksTypeDef *PLL2_Clocks)
  8006d78:	46020c00 	.word	0x46020c00
  8006d7c:	4b742400 	.word	0x4b742400
  8006d80:	46000000 	.word	0x46000000
- 8006d84:	080117e4 	.word	0x080117e4
+ 8006d84:	08011814 	.word	0x08011814
 
 08006d88 <HAL_RCCEx_GetPLL3ClockFreq>:
   *         right PLL3CLK value. Otherwise, any configuration based on this function will be incorrect.
@@ -16259,7 +16259,7 @@ void HAL_RCCEx_GetPLL3ClockFreq(PLL3_ClocksTypeDef *PLL3_Clocks)
  800702c:	46020c00 	.word	0x46020c00
  8007030:	4b742400 	.word	0x4b742400
  8007034:	46000000 	.word	0x46000000
- 8007038:	080117e4 	.word	0x080117e4
+ 8007038:	08011814 	.word	0x08011814
 
 0800703c <HAL_RCCEx_GetPeriphCLKFreq>:
   * @retval Frequency in Hz
@@ -17123,7 +17123,7 @@ uint32_t HAL_RCCEx_GetPeriphCLKFreq(uint64_t PeriphClk)
  80075a6:	f000 bef1 	b.w	800838c <HAL_RCCEx_GetPeriphCLKFreq+0x1350>
  80075aa:	bf00      	nop
  80075ac:	46020c00 	.word	0x46020c00
- 80075b0:	080117e4 	.word	0x080117e4
+ 80075b0:	08011814 	.word	0x08011814
  80075b4:	02dc6c00 	.word	0x02dc6c00
  80075b8:	00f42400 	.word	0x00f42400
     }
@@ -17505,7 +17505,7 @@ uint32_t HAL_RCCEx_GetPeriphCLKFreq(uint64_t PeriphClk)
  800785a:	bf00      	nop
  800785c:	46020c00 	.word	0x46020c00
  8007860:	00f42400 	.word	0x00f42400
- 8007864:	080117e4 	.word	0x080117e4
+ 8007864:	08011814 	.word	0x08011814
     }
   }
   else if (PeriphClk == RCC_PERIPHCLK_MDF1)
@@ -17910,7 +17910,7 @@ uint32_t HAL_RCCEx_GetPeriphCLKFreq(uint64_t PeriphClk)
  8007b26:	f003 030f 	and.w	r3, r3, #15
  8007b2a:	e00c      	b.n	8007b46 <HAL_RCCEx_GetPeriphCLKFreq+0xb0a>
  8007b2c:	46020c00 	.word	0x46020c00
- 8007b30:	080117e4 	.word	0x080117e4
+ 8007b30:	08011814 	.word	0x08011814
  8007b34:	00f42400 	.word	0x00f42400
  8007b38:	4ba1      	ldr	r3, [pc, #644]	@ (8007dc0 <HAL_RCCEx_GetPeriphCLKFreq+0xd84>)
  8007b3a:	f8d3 30f4 	ldr.w	r3, [r3, #244]	@ 0xf4
@@ -18311,7 +18311,7 @@ uint32_t HAL_RCCEx_GetPeriphCLKFreq(uint64_t PeriphClk)
  8007dbc:	e00d      	b.n	8007dda <HAL_RCCEx_GetPeriphCLKFreq+0xd9e>
  8007dbe:	bf00      	nop
  8007dc0:	46020c00 	.word	0x46020c00
- 8007dc4:	080117e4 	.word	0x080117e4
+ 8007dc4:	08011814 	.word	0x08011814
  8007dc8:	00f42400 	.word	0x00f42400
  8007dcc:	4b94      	ldr	r3, [pc, #592]	@ (8008020 <HAL_RCCEx_GetPeriphCLKFreq+0xfe4>)
  8007dce:	f8d3 30f4 	ldr.w	r3, [r3, #244]	@ 0xf4
@@ -18685,7 +18685,7 @@ uint32_t HAL_RCCEx_GetPeriphCLKFreq(uint64_t PeriphClk)
  800801c:	e1b6      	b.n	800838c <HAL_RCCEx_GetPeriphCLKFreq+0x1350>
  800801e:	bf00      	nop
  8008020:	46020c00 	.word	0x46020c00
- 8008024:	080117e4 	.word	0x080117e4
+ 8008024:	08011814 	.word	0x08011814
  8008028:	00f42400 	.word	0x00f42400
     }
   }
@@ -19099,7 +19099,7 @@ uint32_t HAL_RCCEx_GetPeriphCLKFreq(uint64_t PeriphClk)
  80082ce:	bf00      	nop
  80082d0:	46020c00 	.word	0x46020c00
  80082d4:	00f42400 	.word	0x00f42400
- 80082d8:	080117e4 	.word	0x080117e4
+ 80082d8:	08011814 	.word	0x08011814
     }
     /* Check if LSI is ready and if DAC1 clock selection is LSI */
     else if ((HAL_IS_BIT_SET(RCC->BDCR, RCC_BDCR_LSIRDY)) && (srcclk == RCC_DAC1CLKSOURCE_LSI))
@@ -26500,7 +26500,7 @@ HAL_StatusTypeDef UART_SetConfig(UART_HandleTypeDef *huart)
  800af8c:	40004800 	.word	0x40004800
  800af90:	40004c00 	.word	0x40004c00
  800af94:	40005000 	.word	0x40005000
- 800af98:	080118a4 	.word	0x080118a4
+ 800af98:	080118d4 	.word	0x080118d4
       } /* if ( (lpuart_ker_ck_pres < (3 * huart->Init.BaudRate) ) ||
                 (lpuart_ker_ck_pres > (4096 * huart->Init.BaudRate) )) */
     } /* if (pclk != 0) */
@@ -26669,7 +26669,7 @@ HAL_StatusTypeDef UART_SetConfig(UART_HandleTypeDef *huart)
  800b0a0:	46bd      	mov	sp, r7
  800b0a2:	e8bd 8fb0 	ldmia.w	sp!, {r4, r5, r7, r8, r9, sl, fp, pc}
  800b0a6:	bf00      	nop
- 800b0a8:	080118a4 	.word	0x080118a4
+ 800b0a8:	080118d4 	.word	0x080118d4
 
 0800b0ac <UART_AdvFeatureConfig>:
   * @brief Configure the UART peripheral advanced features.
@@ -27910,8 +27910,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800b784:	f85d 7b04 	ldr.w	r7, [sp], #4
  800b788:	4770      	bx	lr
  800b78a:	bf00      	nop
- 800b78c:	080118bc 	.word	0x080118bc
- 800b790:	080118c4 	.word	0x080118c4
+ 800b78c:	080118ec 	.word	0x080118ec
+ 800b790:	080118f4 	.word	0x080118f4
 
 0800b794 <atan2>:
  800b794:	f000 bc9c 	b.w	800c0d0 <__ieee754_atan2>
@@ -28394,8 +28394,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800bcbc:	e7dd      	b.n	800bc7a <__ieee754_sqrt+0x162>
  800bcbe:	bf00      	nop
  800bcc0:	7ff00000 	.word	0x7ff00000
- 800bcc4:	080118d8 	.word	0x080118d8
- 800bcc8:	080118d0 	.word	0x080118d0
+ 800bcc4:	08011908 	.word	0x08011908
+ 800bcc8:	08011900 	.word	0x08011900
  800bccc:	00000000 	.word	0x00000000
 
 0800bcd0 <ceil>:
@@ -28902,8 +28902,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800c23c:	3fe921fb 	.word	0x3fe921fb
  800c240:	54442d18 	.word	0x54442d18
  800c244:	bff921fb 	.word	0xbff921fb
- 800c248:	080118f8 	.word	0x080118f8
- 800c24c:	080118e0 	.word	0x080118e0
+ 800c248:	08011928 	.word	0x08011928
+ 800c24c:	08011910 	.word	0x08011910
  800c250:	54442d18 	.word	0x54442d18
  800c254:	c00921fb 	.word	0xc00921fb
  800c258:	7ff00000 	.word	0x7ff00000
@@ -29425,7 +29425,7 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800c7b0:	3ff921fb 	.word	0x3ff921fb
  800c7b4:	413921fb 	.word	0x413921fb
  800c7b8:	3fe00000 	.word	0x3fe00000
- 800c7bc:	08011910 	.word	0x08011910
+ 800c7bc:	08011940 	.word	0x08011940
  800c7c0:	7fefffff 	.word	0x7fefffff
  800c7c4:	ea4f 5528 	mov.w	r5, r8, asr #20
  800c7c8:	4630      	mov	r0, r6
@@ -29491,7 +29491,7 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800c874:	e740      	b.n	800c6f8 <__ieee754_rem_pio2+0x270>
  800c876:	bf00      	nop
  800c878:	41700000 	.word	0x41700000
- 800c87c:	08011990 	.word	0x08011990
+ 800c87c:	080119c0 	.word	0x080119c0
 
 0800c880 <atan>:
  800c880:	e92d 4ff8 	stmdb	sp!, {r3, r4, r5, r6, r7, r8, r9, sl, fp, lr}
@@ -29778,8 +29778,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800cb9c:	40038000 	.word	0x40038000
  800cba0:	3ff80000 	.word	0x3ff80000
  800cba4:	bff00000 	.word	0xbff00000
- 800cba8:	08011a98 	.word	0x08011a98
- 800cbac:	08011ab8 	.word	0x08011ab8
+ 800cba8:	08011ac8 	.word	0x08011ac8
+ 800cbac:	08011ae8 	.word	0x08011ae8
 
 0800cbb0 <fabs>:
  800cbb0:	ec51 0b10 	vmov	r0, r1, d0
@@ -30070,13 +30070,13 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800ced4:	f3af 8000 	nop.w
 	...
  800cee4:	3ff00000 	.word	0x3ff00000
- 800cee8:	08011b18 	.word	0x08011b18
+ 800cee8:	08011b48 	.word	0x08011b48
  800ceec:	40200000 	.word	0x40200000
  800cef0:	3ff00000 	.word	0x3ff00000
  800cef4:	3e700000 	.word	0x3e700000
  800cef8:	41700000 	.word	0x41700000
  800cefc:	3fe00000 	.word	0x3fe00000
- 800cf00:	08011ad8 	.word	0x08011ad8
+ 800cf00:	08011b08 	.word	0x08011b08
  800cf04:	f108 32ff 	add.w	r2, r8, #4294967295
  800cf08:	ab0c      	add	r3, sp, #48	@ 0x30
  800cf0a:	f853 3022 	ldr.w	r3, [r3, r2, lsl #2]
@@ -30870,8 +30870,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800d720:	f04f 0c01 	mov.w	ip, #1
  800d724:	e7f8      	b.n	800d718 <_strtod_l+0x280>
  800d726:	bf00      	nop
- 800d728:	08011d10 	.word	0x08011d10
- 800d72c:	08011b28 	.word	0x08011b28
+ 800d728:	08011d40 	.word	0x08011d40
+ 800d72c:	08011b58 	.word	0x08011b58
  800d730:	7ff00000 	.word	0x7ff00000
  800d734:	9a19      	ldr	r2, [sp, #100]	@ 0x64
  800d736:	1c51      	adds	r1, r2, #1
@@ -31161,13 +31161,13 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800da0c:	f04f 0b00 	mov.w	fp, #0
  800da10:	6013      	str	r3, [r2, #0]
  800da12:	e76b      	b.n	800d8ec <_strtod_l+0x454>
- 800da14:	08011b37 	.word	0x08011b37
- 800da18:	08011cfc 	.word	0x08011cfc
- 800da1c:	08011b2f 	.word	0x08011b2f
- 800da20:	08011b69 	.word	0x08011b69
- 800da24:	08011cf8 	.word	0x08011cf8
- 800da28:	08011e88 	.word	0x08011e88
- 800da2c:	08011e60 	.word	0x08011e60
+ 800da14:	08011b67 	.word	0x08011b67
+ 800da18:	08011d2c 	.word	0x08011d2c
+ 800da1c:	08011b5f 	.word	0x08011b5f
+ 800da20:	08011b99 	.word	0x08011b99
+ 800da24:	08011d28 	.word	0x08011d28
+ 800da28:	08011eb8 	.word	0x08011eb8
+ 800da2c:	08011e90 	.word	0x08011e90
  800da30:	7ff00000 	.word	0x7ff00000
  800da34:	7ca00000 	.word	0x7ca00000
  800da38:	7fefffff 	.word	0x7fefffff
@@ -31454,7 +31454,7 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800dce6:	9a05      	ldr	r2, [sp, #20]
  800dce8:	6013      	str	r3, [r2, #0]
  800dcea:	e603      	b.n	800d8f4 <_strtod_l+0x45c>
- 800dcec:	08011d28 	.word	0x08011d28
+ 800dcec:	08011d58 	.word	0x08011d58
  800dcf0:	fffffc02 	.word	0xfffffc02
  800dcf4:	39500000 	.word	0x39500000
  800dcf8:	7ff00000 	.word	0x7ff00000
@@ -31885,7 +31885,7 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800e160:	d1f6      	bne.n	800e150 <_strtol_l.isra.0+0xd8>
  800e162:	f8c8 1000 	str.w	r1, [r8]
  800e166:	e794      	b.n	800e092 <_strtol_l.isra.0+0x1a>
- 800e168:	08011d51 	.word	0x08011d51
+ 800e168:	08011d81 	.word	0x08011d81
 
 0800e16c <strtol>:
  800e16c:	4613      	mov	r3, r2
@@ -32317,11 +32317,11 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800e580:	e7ee      	b.n	800e560 <_printf_float+0x2a4>
  800e582:	bf00      	nop
  800e584:	7fefffff 	.word	0x7fefffff
- 800e588:	08011b2e 	.word	0x08011b2e
- 800e58c:	08011b2a 	.word	0x08011b2a
- 800e590:	08011b36 	.word	0x08011b36
- 800e594:	08011b32 	.word	0x08011b32
- 800e598:	08011b3a 	.word	0x08011b3a
+ 800e588:	08011b5e 	.word	0x08011b5e
+ 800e58c:	08011b5a 	.word	0x08011b5a
+ 800e590:	08011b66 	.word	0x08011b66
+ 800e594:	08011b62 	.word	0x08011b62
+ 800e598:	08011b6a 	.word	0x08011b6a
  800e59c:	6da3      	ldr	r3, [r4, #88]	@ 0x58
  800e59e:	f8dd a028 	ldr.w	sl, [sp, #40]	@ 0x28
  800e5a2:	4553      	cmp	r3, sl
@@ -32799,8 +32799,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800ea20:	2500      	movs	r5, #0
  800ea22:	f104 0619 	add.w	r6, r4, #25
  800ea26:	e7f5      	b.n	800ea14 <_printf_i+0x220>
- 800ea28:	08011b3c 	.word	0x08011b3c
- 800ea2c:	08011b4d 	.word	0x08011b4d
+ 800ea28:	08011b6c 	.word	0x08011b6c
+ 800ea2c:	08011b7d 	.word	0x08011b7d
 
 0800ea30 <std>:
  800ea30:	2300      	movs	r3, #0
@@ -33206,10 +33206,10 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800edae:	3601      	adds	r6, #1
  800edb0:	4798      	blx	r3
  800edb2:	e7f2      	b.n	800ed9a <__libc_init_array+0x1e>
- 800edb4:	08011f58 	.word	0x08011f58
- 800edb8:	08011f58 	.word	0x08011f58
- 800edbc:	08011f58 	.word	0x08011f58
- 800edc0:	08011f5c 	.word	0x08011f5c
+ 800edb4:	08011f88 	.word	0x08011f88
+ 800edb8:	08011f88 	.word	0x08011f88
+ 800edbc:	08011f88 	.word	0x08011f88
+ 800edc0:	08011f8c 	.word	0x08011f8c
 
 0800edc4 <__retarget_lock_init_recursive>:
  800edc4:	4770      	bx	lr
@@ -33644,15 +33644,15 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800f1f4:	3fc68a28 	.word	0x3fc68a28
  800f1f8:	509f79fb 	.word	0x509f79fb
  800f1fc:	3fd34413 	.word	0x3fd34413
- 800f200:	08011b73 	.word	0x08011b73
- 800f204:	08011b8a 	.word	0x08011b8a
+ 800f200:	08011ba3 	.word	0x08011ba3
+ 800f204:	08011bba 	.word	0x08011bba
  800f208:	7ff00000 	.word	0x7ff00000
- 800f20c:	08011b3b 	.word	0x08011b3b
+ 800f20c:	08011b6b 	.word	0x08011b6b
  800f210:	3ff80000 	.word	0x3ff80000
- 800f214:	08011e88 	.word	0x08011e88
- 800f218:	08011be2 	.word	0x08011be2
- 800f21c:	08011b6f 	.word	0x08011b6f
- 800f220:	08011b3a 	.word	0x08011b3a
+ 800f214:	08011eb8 	.word	0x08011eb8
+ 800f218:	08011c12 	.word	0x08011c12
+ 800f21c:	08011b9f 	.word	0x08011b9f
+ 800f220:	08011b6a 	.word	0x08011b6a
  800f224:	f8d9 301c 	ldr.w	r3, [r9, #28]
  800f228:	6018      	str	r0, [r3, #0]
  800f22a:	9b03      	ldr	r3, [sp, #12]
@@ -33881,8 +33881,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800f4a8:	e9cd 0104 	strd	r0, r1, [sp, #16]
  800f4ac:	e7c4      	b.n	800f438 <_dtoa_r+0x508>
  800f4ae:	bf00      	nop
- 800f4b0:	08011e88 	.word	0x08011e88
- 800f4b4:	08011e60 	.word	0x08011e60
+ 800f4b0:	08011eb8 	.word	0x08011eb8
+ 800f4b4:	08011e90 	.word	0x08011e90
  800f4b8:	3ff00000 	.word	0x3ff00000
  800f4bc:	40240000 	.word	0x40240000
  800f4c0:	401c0000 	.word	0x401c0000
@@ -34512,8 +34512,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800fac6:	9002      	str	r0, [sp, #8]
  800fac8:	e7eb      	b.n	800faa2 <_dtoa_r+0xb72>
  800faca:	bf00      	nop
- 800facc:	08011be2 	.word	0x08011be2
- 800fad0:	08011b66 	.word	0x08011b66
+ 800facc:	08011c12 	.word	0x08011c12
+ 800fad0:	08011b96 	.word	0x08011b96
 
 0800fad4 <_free_r>:
  800fad4:	b538      	push	{r3, r4, r5, lr}
@@ -34952,9 +34952,9 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  800feda:	2b00      	cmp	r3, #0
  800fedc:	d1dd      	bne.n	800fe9a <__gethex+0x266>
  800fede:	e7ee      	b.n	800febe <__gethex+0x28a>
- 800fee0:	08011b28 	.word	0x08011b28
- 800fee4:	08011be2 	.word	0x08011be2
- 800fee8:	08011bf3 	.word	0x08011bf3
+ 800fee0:	08011b58 	.word	0x08011b58
+ 800fee4:	08011c12 	.word	0x08011c12
+ 800fee8:	08011c23 	.word	0x08011c23
  800feec:	1e6f      	subs	r7, r5, #1
  800feee:	f1b9 0f00 	cmp.w	r9, #0
  800fef2:	d130      	bne.n	800ff56 <__gethex+0x322>
@@ -35089,7 +35089,7 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  8010046:	42b0      	cmp	r0, r6
  8010048:	dbe7      	blt.n	801001a <__gethex+0x3e6>
  801004a:	e7f0      	b.n	801002e <__gethex+0x3fa>
- 801004c:	08011be2 	.word	0x08011be2
+ 801004c:	08011c12 	.word	0x08011c12
 
 08010050 <L_shift>:
  8010050:	f1c2 0208 	rsb	r2, r2, #8
@@ -35488,8 +35488,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  80103d4:	e9c0 3303 	strd	r3, r3, [r0, #12]
  80103d8:	e7f7      	b.n	80103ca <_Balloc+0x66>
  80103da:	bf00      	nop
- 80103dc:	08011b73 	.word	0x08011b73
- 80103e0:	08011c53 	.word	0x08011c53
+ 80103dc:	08011ba3 	.word	0x08011ba3
+ 80103e0:	08011c83 	.word	0x08011c83
 
 080103e4 <_Bfree>:
  80103e4:	b570      	push	{r4, r5, r6, lr}
@@ -35517,8 +35517,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  8010418:	6021      	str	r1, [r4, #0]
  801041a:	f843 4022 	str.w	r4, [r3, r2, lsl #2]
  801041e:	bd70      	pop	{r4, r5, r6, pc}
- 8010420:	08011b73 	.word	0x08011b73
- 8010424:	08011c53 	.word	0x08011c53
+ 8010420:	08011ba3 	.word	0x08011ba3
+ 8010424:	08011c83 	.word	0x08011c83
 
 08010428 <__multadd>:
  8010428:	e92d 41f0 	stmdb	sp!, {r4, r5, r6, r7, r8, lr}
@@ -35572,8 +35572,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  80104a8:	6125      	str	r5, [r4, #16]
  80104aa:	4620      	mov	r0, r4
  80104ac:	e8bd 81f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, pc}
- 80104b0:	08011be2 	.word	0x08011be2
- 80104b4:	08011c53 	.word	0x08011c53
+ 80104b0:	08011c12 	.word	0x08011c12
+ 80104b4:	08011c83 	.word	0x08011c83
 
 080104b8 <__s2b>:
  80104b8:	e92d 43f8 	stmdb	sp!, {r3, r4, r5, r6, r7, r8, r9, lr}
@@ -35634,8 +35634,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  801053c:	f7ff ff74 	bl	8010428 <__multadd>
  8010540:	e7ee      	b.n	8010520 <__s2b+0x68>
  8010542:	bf00      	nop
- 8010544:	08011be2 	.word	0x08011be2
- 8010548:	08011c53 	.word	0x08011c53
+ 8010544:	08011c12 	.word	0x08011c12
+ 8010548:	08011c83 	.word	0x08011c83
 
 0801054c <__hi0bits>:
  801054c:	f5b0 3f80 	cmp.w	r0, #65536	@ 0x10000
@@ -35725,8 +35725,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  8010602:	6103      	str	r3, [r0, #16]
  8010604:	bd10      	pop	{r4, pc}
  8010606:	bf00      	nop
- 8010608:	08011be2 	.word	0x08011be2
- 801060c:	08011c53 	.word	0x08011c53
+ 8010608:	08011c12 	.word	0x08011c12
+ 801060c:	08011c83 	.word	0x08011c83
 
 08010610 <__multiply>:
  8010610:	e92d 4ff0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, lr}
@@ -35845,8 +35845,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  801074a:	3e01      	subs	r6, #1
  801074c:	e79f      	b.n	801068e <__multiply+0x7e>
  801074e:	bf00      	nop
- 8010750:	08011be2 	.word	0x08011be2
- 8010754:	08011c53 	.word	0x08011c53
+ 8010750:	08011c12 	.word	0x08011c12
+ 8010754:	08011c83 	.word	0x08011c83
 
 08010758 <__pow5mult>:
  8010758:	e92d 43f8 	stmdb	sp!, {r3, r4, r5, r6, r7, r8, r9, lr}
@@ -35914,9 +35914,9 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  80107f8:	4630      	mov	r0, r6
  80107fa:	e8bd 83f8 	ldmia.w	sp!, {r3, r4, r5, r6, r7, r8, r9, pc}
  80107fe:	bf00      	nop
- 8010800:	08011e54 	.word	0x08011e54
- 8010804:	08011b73 	.word	0x08011b73
- 8010808:	08011c53 	.word	0x08011c53
+ 8010800:	08011e84 	.word	0x08011e84
+ 8010804:	08011ba3 	.word	0x08011ba3
+ 8010808:	08011c83 	.word	0x08011c83
 
 0801080c <__lshift>:
  801080c:	e92d 47f0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, lr}
@@ -35995,8 +35995,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  80108d6:	d8f9      	bhi.n	80108cc <__lshift+0xc0>
  80108d8:	e7ea      	b.n	80108b0 <__lshift+0xa4>
  80108da:	bf00      	nop
- 80108dc:	08011be2 	.word	0x08011be2
- 80108e0:	08011c53 	.word	0x08011c53
+ 80108dc:	08011c12 	.word	0x08011c12
+ 80108e0:	08011c83 	.word	0x08011c83
 
 080108e4 <__mcmp>:
  80108e4:	4603      	mov	r3, r0
@@ -36134,8 +36134,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  8010a3e:	3f01      	subs	r7, #1
  8010a40:	e7e6      	b.n	8010a10 <__mdiff+0xf4>
  8010a42:	bf00      	nop
- 8010a44:	08011be2 	.word	0x08011be2
- 8010a48:	08011c53 	.word	0x08011c53
+ 8010a44:	08011c12 	.word	0x08011c12
+ 8010a48:	08011c83 	.word	0x08011c83
 
 08010a4c <__ulp>:
  8010a4c:	b082      	sub	sp, #8
@@ -36286,8 +36286,8 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  8010bd2:	f7ff fcbb 	bl	801054c <__hi0bits>
  8010bd6:	ebc0 1042 	rsb	r0, r0, r2, lsl #5
  8010bda:	e7e5      	b.n	8010ba8 <__d2b+0x74>
- 8010bdc:	08011be2 	.word	0x08011be2
- 8010be0:	08011c53 	.word	0x08011c53
+ 8010bdc:	08011c12 	.word	0x08011c12
+ 8010be0:	08011c83 	.word	0x08011c83
 
 08010be4 <__ratio>:
  8010be4:	e92d 4ff0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, lr}
@@ -36673,11 +36673,11 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  8010f7c:	4b04      	ldr	r3, [pc, #16]	@ (8010f90 <_svfiprintf_r+0x1f0>)
  8010f7e:	f7fd fc39 	bl	800e7f4 <_printf_i>
  8010f82:	e7ed      	b.n	8010f60 <_svfiprintf_r+0x1c0>
- 8010f84:	08011cac 	.word	0x08011cac
- 8010f88:	08011cb6 	.word	0x08011cb6
+ 8010f84:	08011cdc 	.word	0x08011cdc
+ 8010f88:	08011ce6 	.word	0x08011ce6
  8010f8c:	0800e2bd 	.word	0x0800e2bd
  8010f90:	08010ceb 	.word	0x08010ceb
- 8010f94:	08011cb2 	.word	0x08011cb2
+ 8010f94:	08011ce2 	.word	0x08011ce2
 
 08010f98 <__sflush_r>:
  8010f98:	f9b1 200c 	ldrsh.w	r2, [r1, #12]
@@ -36896,9 +36896,9 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  801116c:	e7f3      	b.n	8011156 <__assert_func+0x12>
  801116e:	bf00      	nop
  8011170:	20000188 	.word	0x20000188
- 8011174:	08011cbd 	.word	0x08011cbd
- 8011178:	08011cca 	.word	0x08011cca
- 801117c:	08011cf8 	.word	0x08011cf8
+ 8011174:	08011ced 	.word	0x08011ced
+ 8011178:	08011cfa 	.word	0x08011cfa
+ 801117c:	08011d28 	.word	0x08011d28
 
 08011180 <_calloc_r>:
  8011180:	b570      	push	{r4, r5, r6, lr}
@@ -37252,11 +37252,11 @@ static void UARTEx_SetNbDataToProcess(UART_HandleTypeDef *huart)
  80114ac:	4b04      	ldr	r3, [pc, #16]	@ (80114c0 <_vfiprintf_r+0x228>)
  80114ae:	f7fd f9a1 	bl	800e7f4 <_printf_i>
  80114b2:	e7e4      	b.n	801147e <_vfiprintf_r+0x1e6>
- 80114b4:	08011cac 	.word	0x08011cac
- 80114b8:	08011cb6 	.word	0x08011cb6
+ 80114b4:	08011cdc 	.word	0x08011cdc
+ 80114b8:	08011ce6 	.word	0x08011ce6
  80114bc:	0800e2bd 	.word	0x0800e2bd
  80114c0:	08011275 	.word	0x08011275
- 80114c4:	08011cb2 	.word	0x08011cb2
+ 80114c4:	08011ce2 	.word	0x08011ce2
 
 080114c8 <__swbuf_r>:
  80114c8:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
